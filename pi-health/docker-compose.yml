@@ -1,0 +1,16 @@
+services:
+  pi-health:
+    build: .
+    container_name: pi-health
+    restart: unless-stopped
+    privileged: true
+    security_opt:
+      - apparmor:unconfined
+    ports:
+      - "81:80"
+    environment:
+      TAILSCALE_IP: 100.123.199.118
+    volumes:
+      - /sys:/sys:ro
+      - /dev:/dev
+

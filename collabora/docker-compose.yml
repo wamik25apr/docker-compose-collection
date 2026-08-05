@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  collabora:
+    image: collabora/code
+    container_name: collabora
+    restart: always
+    ports:
+      - "9980:9980"  # Make sure this port is free
+    environment:
+      - domain=192\\.168\\.0\\.211  # Escape dots!
+      - username=admin
+      - password=admin123
+      - extra_params=--o:ssl.enable=false
+    cap_add:
+      - MKNOD
+

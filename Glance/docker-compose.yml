@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  glances:
+    image: nicolargo/glances:latest
+    container_name: glances
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    network_mode: host
+    environment:
+      - GLANCES_OPT=-w --fs-free-space
+    volumes:
+      - /:/host:ro
+      - /var/run:/var/run
+      - /dev:/dev
