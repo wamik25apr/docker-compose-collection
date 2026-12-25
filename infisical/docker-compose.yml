@@ -41,6 +41,11 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
       - infisical_postgres_data_v2:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 1g
 
   redis:
     image: redis:7-alpine
@@ -51,6 +56,11 @@ services:
       - infisical-internal
     volumes:
       - infisical_redis_data_v2:/data
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256m
 
 networks:
   infisical-internal:
