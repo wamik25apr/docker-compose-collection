@@ -1,0 +1,61 @@
+# Infisical — secrets management (self-hosted)
+# Hardened stack: app + postgres + redis, app bound to localhost only.
+# See README.md for deployment via Portainer and required environment variables.
+#
+# Secrets are NOT stored here. They are injected as environment variables
+# (Portainer stack environment / .env file, see .env.example).
+
+services:
+  infisical:
+    image: infisical/infisical:v0.167.26
+    container_name: infisical
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${INFISICAL_HOST_PORT:-18080}:8080"
+    networks:
+      - infisical-internal
+    environment:
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - AUTH_SECRET=${AUTH_SECRET}
+      - DB_CONNECTION_URI=${DB_CONNECTION_URI}
+      - REDIS_URL=${REDIS_URL}
+      - SITE_URL=${SITE_URL}
+    depends_on:
+      - postgres
+      - redis
+    deploy:
+      resources:
+        limits:
+          cpus: "2.0"
+          memory: 1.5g
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: infisical-postgres
+    restart: unless-stopped
+    networks:
+      - infisical-internal
+    environment:
+      - POSTGRES_DB=infisical
+      - POSTGRES_USER=infisical
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+    volumes:
+      - infisical_postgres_data_v2:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: infisical-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
+    networks:
+      - infisical-internal
+    volumes:
+      - infisical_redis_data_v2:/data
+
+networks:
+  infisical-internal:
+    driver: bridge
+
+volumes:
+  infisical_postgres_data_v2:
+  infisical_redis_data_v2:
